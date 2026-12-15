@@ -14,4 +14,18 @@ One `JSON.parse`, one iterative flatten per row into `[column, cell]` pairs (exp
 
 Grading reads the only `/input/<id>.in` and writes `/output/<id>.out` (`node main.ts`, Node 22). With no `/input` file it falls back to stdin/stdout for the public sample.
 
+## Design notes
+
+The reference runs in a few hundred milliseconds, so this entry
+keeps allocations boring and lets the engine do the heavy lifting.
+JSON.parse handles every escape at C speed. Flattening is iterative
+with an explicit stack, because nesting reaches thirty-two levels
+and recursion would pay a function call per object. Rows are stored
+as flat name-and-cell pairs, columns collect in a Set, and a Map
+from column name to index lays each row into a pre-filled array.
+That Map is what makes hostile keys safe: a column literally named
+__proto__ behaves like any other, and a dotted key shares its
+column with the nested path that spells the same name. All five
+public examples, practice included, match byte for byte.
+
 MIT licensed; see `LICENSE`.
